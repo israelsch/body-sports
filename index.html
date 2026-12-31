@@ -1296,10 +1296,16 @@ const at0=(l,d,h)=>at(l,d,h);function eventsC(z){for(const e of G.E){if(e.z0-z>V
 function reps(m,t,dt){const b=body,L=m.lm,R=b.ref;if(!L||!R)return;const mid=(i,j,a)=>(L[i][a]+L[j][a])/2,V_=.4,k=sv.sens,hip=mid(23,24,1),sh=mid(11,12,1),Tl=Math.hypot(mid(11,12,0)-mid(23,24,0),hip-sh);
  const hv=Math.max(L[23][2],L[24][2])>V_,kv=Math.min(L[25][2],L[26][2]),av=Math.min(L[27][2],L[28][2]),kh=[[23,25],[24,26]].map(([h,q])=>L[q][1]-L[h][1]),sq=Math.max(...kh)/R.kh;
  // quem anda para a frente ou para trás muda de tamanho na imagem: a referência acompanha devagar
- if(hv&&kv>V_&&sq>.86&&Math.abs(Tl/R.T-1)<.45){const f=1+(Tl/R.T-1)*.02;for(const n of['T','ua','fa','th','sn','kh','SW','ft'])R[n]*=f}
+ if(hv&&kv>V_&&sq/(Tl/R.T)>.86&&Math.abs(Tl/R.T-1)<.6){const f=1+(Tl/R.T-1)*Math.min(.2,dt*.5);for(const n of['T','ua','fa','th','sn','kh','SW','ft'])R[n]*=f}
  const w=b.want;if(!w)return;const s=b.rs2||(b.rs2={ph:0,leg:0,tl:-9,h:0}),one=(n=1)=>{s.tl=t;inp.rep=(inp.rep||0)+n};b.tip='';b.now=0;
  if(w==='sq'){if(!hv||kv<V_*.7){b.tip='Mostre as pernas!';return}if(sq>.9)R.kh=lerp(R.kh,Math.max(...kh),.03);const dn=1-.36*k;s.lo=Math.min(s.lo===undefined?1:s.lo,sq);if(!s.ph){if(sq<dn)s.ph=1;else if(sq>.88){if(s.lo<.8&&s.lo>dn)s.sh=t;s.lo=1}if(s.ph){s.sh=-9;s.pt=t;sfx.tick()}}else if(sq>.85){s.ph=0;s.lo=1;one()}if(s.ph&&t-s.pt>.12){b.tip='Agora suba!';b.now=1}else if(t-(s.sh||-9)<2)b.tip='Desça mais!'}
- if(w==='run'){if(kv<V_*.7){b.tip='Mostre os joelhos!';return}const u=kh.map(v=>1-v/R.kh),i=u[0]>u[1]?0:1,th=.27*k;if(u[i]>th&&u[1-i]<Math.max(th*.65,u[i]-.18)&&s.leg!==i+1&&t-s.tl>.11){s.leg=i+1;s.dn=0;one()}else if(s.leg===i+1&&s.dn&&u[i]>th&&u[1-i]<th*.65&&t-s.tl>.3){const g=t-s.tl;s.dn=0;if(g<.95)one((b.rate||20)<10?2:1);else s.tl=t}else if(u[i]>.1&&u[i]<th)s.wk=t;if(s.leg&&u[s.leg-1]<th*.6)s.dn=1;if(t-(s.wk||-9)<1&&t-s.tl>1.5)b.tip='Joelho mais alto!'}
+ if(w==='run'){if(kv<V_*.7){b.tip='Mostre os joelhos!';return}// a perna de apoio (a mais comprida na imagem) é a régua do momento: não importa a distância até a câmera nem o tamanho da pessoa
+  const M=s.mx||(s.mx=[]);M.push([t,Math.max(...kh)]);while(t-M[0][0]>1.6)M.shift();const q=M.map(v=>v[1]).sort((a,c)=>a-c),reg=q[Math.floor(q.length*.6)],u=kh.map(v=>1-v/reg),i=u[0]>u[1]?0:1,g=t-s.tl,ou=s.leg&&s.leg!==i+1,len=(b.rate||20)<7.5,th=(ou&&g<1&&len?.14:.22)*k;
+  if(s.leg&&u[s.leg-1]<Math.max(.1,(s.pk||0)*.45))s.dn=1;if(s.leg===i+1&&!s.dn)s.pk=Math.max(s.pk||0,u[i]);
+  if(u[i]>th&&u[i]-u[1-i]>.1*k){
+   if(ou?g>.11:!s.leg||s.dn&&g>.3){const n=!ou&&s.leg&&g>.45&&g<1.1&&len?2:1;s.leg=i+1;s.dn=0;s.pk=u[i];one(n)}}
+  else if(u[i]>.08&&u[i]<=th)s.wk=t;
+  if(t-(s.wk||-9)<1&&t-s.tl>1.5)b.tip='Joelho mais alto!'}
  if(w==='jack'){const ank=av>V_*.8,f=ank?(Math.abs(L[27][0]-L[28][0])-R.ft)/(.6*R.SW*k):(Math.abs(L[25][0]-L[26][0])-R.ft*.8)/(.32*R.SW*k),hi=Math.max(L[15][1],L[16][1]),a=(hip-hi)/(hip-sh+.05*R.T);if(Math.max(L[15][2],L[16][2])<.25&&!s.ph){b.tip='Mostre as mãos!';return}
   if(!s.ph){if(f>=1&&a>=1){s.ph=1;s.af=s.lf=0}else{if(a>=1)s.af=1;if(f>=1)s.lf=1;if(f<.4&&a<.5){if(s.af&&!s.lf)s.tp=[t,'Abra as pernas!'];else if(s.lf&&!s.af)s.tp=[t,'Suba os braços!'];s.af=s.lf=0}}}else if(f<.55&&a<.5){s.ph=0;one()}if(s.tp&&t-s.tp[0]<2)b.tip=s.tp[1]}
  if(w==='climb'&&m.arms){const l=m.arms[0].a,r=m.arms[1].a,q=.36*clamp(k,.8,1.2),d=l>q&&l>r+.25?1:r>q&&r>l+.25?2:0;if(d&&d!==s.leg&&t-s.tl>.14){s.leg=d;one()}}
