@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://storage.googleapis.com; img-src 'self' blob: data:; media-src 'self' blob: data:; worker-src 'self' blob:">
+<title>Modo Treino | Body Sports</title>
+<meta name="claude:search" content="Treino pela câmera para crianças e adultos: conta flexões, agachamentos, polichinelos, joelho alto e tempo de prancha pelas articulações do corpo, com voz, metas e circuitos. Funciona offline depois da primeira abertura.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12305f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<style>
+:root{--ink:#12305f;--sun:#ffc531;--red:#ef4136;--sky:#2f7fd6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#12305f;color:var(--ink);font:600 17px/1.4 ui-rounded,"SF Pro Rounded","Nunito","Baloo 2","Trebuchet MS",system-ui,sans-serif}
+button,select{font:inherit;color:inherit}button,a{cursor:pointer}
+.hide{display:none!important}:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.big{min-height:60px;padding:10px 26px;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:21px;font-weight:800;box-shadow:0 5px 0 #a92219}
+.alt{display:inline-grid;place-items:center;min-height:50px;padding:8px 20px;border:0;border-radius:16px;background:#e3eefb;color:var(--ink);font-weight:800;text-decoration:none;box-shadow:0 4px 0 #b9cfe6}
+.big:active,.alt:active{transform:translateY(3px);box-shadow:none}
+.scr{position:fixed;inset:0;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#menu{background:var(--sun)}
+#menu>div{max-width:1080px;margin:auto;padding:clamp(16px,4vw,40px);display:grid;gap:20px}
+h1{margin:0;font-size:clamp(40px,9vw,76px);line-height:.95;font-weight:900;letter-spacing:-.02em}
+#menu p{margin:0;max-width:36em}
+#exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:14px}
+#exs button{border:0;border-radius:22px;background:#fff;padding:10px 14px 14px;text-align:left;box-shadow:0 5px 0 #d79d0f}
+#exs button:active{transform:translateY(3px);box-shadow:0 2px 0 #d79d0f}
+#exs canvas{display:block;width:100%;aspect-ratio:4/3}
+#exs b{display:block;font-size:21px;font-weight:900;line-height:1.15}#exs small{font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media(max-width:460px){#exs{grid-template-columns:minmax(0,1fr);gap:10px}#exs button{display:grid;grid-template-columns:112px 1fr;column-gap:12px;align-items:center;padding:8px 14px}#exs canvas{grid-row:span 2}#exs b{align-self:end}#exs small{align-self:start}}
+.dlg{background:#12305fb3;display:grid;place-items:center;padding:16px}
+.dlg>div{background:#fff;border-radius:26px;padding:24px;width:min(500px,100%);display:grid;gap:14px}
+.dlg h2{margin:0;font-size:32px;line-height:1.05;font-weight:900}.dlg p{margin:0}.dlg canvas{width:min(100%,280px);aspect-ratio:4/3;justify-self:center}
+.dlg label{display:grid;gap:4px}select{min-height:48px;border:3px solid #b9cfe6;border-radius:12px;background:#fff;padding:0 10px;width:100%;font-size:16px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{flex:1 1 70px;min-height:52px;border:4px solid #dbe6f2;border-radius:16px;background:#fff;font-weight:900;font-size:19px}.pick button[aria-pressed=true]{border-color:var(--red)}
+#ldB{height:20px;border-radius:10px;background:#dbe6f2;overflow:hidden}#ldB i{display:block;height:100%;width:0;background:var(--sky)}
+#res{display:grid;gap:8px}#res div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid #e3eefb;padding-bottom:4px}#res b{font-size:30px;font-weight:900;line-height:1}
+</style>
+<div id="menu" class="scr"><div>
+ <div><h1>Modo Treino</h1><p style="margin-top:10px">A câmera acompanha as articulações e conta as repetições. Escolha um exercício.</p></div>
+ <div id="exs"></div>
+ <div class="row"><button class="big" id="bCir">Fazer um circuito</button><button class="alt" id="bCfg">Ajustes</button><a class="alt" href="index.html">Jogos</a></div>
+ <p style="font-size:15px">Aqueça antes, use um espaço livre e pare se sentir dor ou tontura. Criança treina com um adulto por perto.</p>
+</div></div>
+
+<style>
+#stage{background:#0b1f40;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 3px 0 #12305f,0 0 14px #12305f}
+#num{position:absolute;left:18px;top:8px;font-size:clamp(96px,30vmin,300px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+#num small{font-size:.28em;opacity:.95}
+#num.hit{animation:hit .35s ease-out}@keyframes hit{0%{transform:scale(1.25);color:var(--sun)}100%{transform:none}}
+#nm{position:absolute;right:18px;top:74px;text-align:right;font-size:clamp(20px,4vmin,38px);font-weight:900;line-height:1.1}
+#tip{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:92vw;background:#fff;color:var(--ink);text-shadow:none;border-radius:22px;padding:12px 24px;font-size:clamp(20px,5vmin,44px);line-height:1.12;font-weight:900;text-align:center;width:max-content}
+#cd{position:absolute;inset:0;display:grid;place-items:center;font-size:52vmin;font-weight:900;line-height:1}
+#gg{position:absolute;right:20px;top:26%;bottom:26%;width:26px;border-radius:14px;background:#12305fb3;border:4px solid #fff;overflow:hidden}
+#gg i{position:absolute;left:0;right:0;top:0;height:0;background:var(--sun)}#gg u{position:absolute;left:0;right:0;height:4px;background:var(--red)}
+#pf{position:absolute;right:18px;bottom:4px;font-size:13px;text-shadow:0 1px 3px #000}
+#stop{position:absolute;right:14px;top:12px;pointer-events:auto}
+</style>
+<div id="stage" class="scr hide"><canvas id="cv"></canvas><div id="hud"><div id="num"></div><div id="nm"></div><div id="gg"><i></i><u></u></div><div id="cd"></div><div id="tip" aria-live="polite"></div><div id="pf"></div><button class="alt" id="stop">Encerrar</button></div></div>
+
+<div id="goal" class="scr dlg hide"><div><h2 id="gT"></h2><canvas id="gC" width="400" height="300"></canvas><p id="gP"></p><div class="pick" id="gN"></div><button class="big" id="gGo">Começar</button><button class="alt" id="gBk">Voltar</button></div></div>
+<div id="cir" class="scr dlg hide"><div><h2>Circuito</h2><p>Polichinelo, agachamento, joelho alto, flexão e prancha, com descanso entre eles.</p><div class="pick" id="cN"></div><p id="cP" style="font-size:15px"></p><button class="big" id="cGo">Começar</button><button class="alt" id="cBk">Voltar</button></div></div>
+<div id="cfg" class="scr dlg hide"><div><h2>Ajustes</h2>
+ <label>Câmera<select id="sCam"><option value="">Frontal / padrão</option></select></label>
+ <label>Exigência do movimento<select id="sSen"><option value="0">Leve: meia amplitude já conta</option><option value="1">Normal</option><option value="2">Completa: movimento inteiro</option></select></label>
+ <label>Precisão do modelo<select id="sMod"><option value="lite">Leve (recomendado para tablet)</option><option value="full">Mais preciso (mais pesado)</option></select></label>
+ <label>Voz<select id="sVoz"><option value="1">Contar em voz alta</option><option value="0">Só bipes</option></select></label>
+ <p style="font-size:15px">A imagem é analisada só neste aparelho e não é gravada. O MediaPipe é carregado uma vez e fica guardado; depois disso a página bloqueia conexões externas.</p>
+ <button class="big" id="cfOk">Pronto</button></div></div>
+<div id="load" class="scr dlg hide"><div><h2 id="ldT">Preparando a câmera inteligente</h2><p id="ldP"></p><div id="ldB"><i></i></div><button class="alt" id="ldX">Voltar</button></div></div>
+<div id="end" class="scr dlg hide"><div><h2 id="eT"></h2><div id="res"></div><p id="eP" style="font-size:15px"></p><button class="big" id="eGo">Fazer de novo</button><button class="alt" id="eBk">Escolher outro</button></div></div>
+
+<script>
+{
+'use strict';
+const $=i=>document.getElementById(i),show=(i,v)=>$(i).classList.toggle('hide',!v),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+let sv={dele:'',deleM:'',sen:1,mod:'lite',voz:1,cam:'',goal:{},log:{}};try{Object.assign(sv,JSON.parse(localStorage.getItem('desce-treino')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('desce-treino',JSON.stringify(sv))}catch(e){}};
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// ================= exercícios =================
+const EX={
+ flexao:{n:'Flexão',u:'flexões',view:1,how:'Aparelho no chão, na vertical ou levemente inclinado, a uns 2 metros. Fique de lado ou de frente para ele. Joelhos no chão também vale.'},
+ agacha:{n:'Agachamento',u:'agachamentos',how:'Aparelho na altura da cintura, a uns 2 ou 3 metros. O corpo inteiro precisa aparecer, dos pés à cabeça.'},
+ poli:{n:'Polichinelo',u:'polichinelos',how:'Fique de frente, a uns 3 metros. Deixe espaço acima da cabeça para os braços.'},
+ joelho:{n:'Joelho alto',u:'joelhos',how:'Fique de frente, a uns 2 ou 3 metros. Suba um joelho de cada vez, até perto da cintura.'},
+ prancha:{n:'Prancha',u:'segundos',hold:1,view:1,how:'Aparelho no chão, a uns 2 metros. De lado é melhor: assim dá para ver se o corpo está reto.'}};
+const ORD=['flexao','agacha','poli','joelho','prancha'];
+// boneco que demonstra (metros, y para cima). Os mesmos pontos do MediaPipe, resumidos.
+const V=(x,y,z)=>[x,y,z],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],len=a=>Math.hypot(...a);
+function ik(a,c,l1,l2,bend){const d=sub(c,a),L=clamp(len(d),.02,l1+l2-.002),u=d.map(v=>v/len(d)),k=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-k*k)),dt=bend[0]*u[0]+bend[1]*u[1]+bend[2]*u[2];let p=[0,1,2].map(i=>bend[i]-u[i]*dt);const n=len(p)||1;return add(add(a,u,k),p.map(v=>v/n),h)}
+function demo(k,t){const J={},q=.5-.5*Math.cos(t*Math.PI*2);const S=s=>s<0?'L':'R';let hip,sh,hd;
+ if(k==='flexao'||k==='prancha'){const pl=k==='prancha',H=pl?.33+.01*Math.sin(t*6):.07+.5*(1-.6*q);sh=V(.3,H,0);const an=V(-.95,.09,0);hip=add(an,sub(sh,an),.62);hd=add(sh,V(.2,.07,0));for(const s of[-1,1]){J['s'+S(s)]=add(sh,V(0,0,s*.18));J['h'+S(s)]=add(hip,V(0,0,s*.1));J['a'+S(s)]=add(an,V(0,0,s*.09));J['k'+S(s)]=add(J['h'+S(s)],sub(J['a'+S(s)],J['h'+S(s)]),.5);
+   if(pl){J['e'+S(s)]=add(J['s'+S(s)],V(0,-.27,0));J['w'+S(s)]=add(J['e'+S(s)],V(.25,0,0))}else{J['w'+S(s)]=V(.32,.05,s*.24);J['e'+S(s)]=ik(J['s'+S(s)],J['w'+S(s)],.28,.25,V(-1,.2,s*.7))}}}
+ else{let hy=.82,hz=0,ln=0;if(k==='agacha'){hy-=.4*q;hz=-.26*q;ln=.6*q}if(k==='poli')hy+=.03*Math.abs(Math.sin(t*Math.PI*2));hip=V(0,hy,hz);sh=add(hip,V(0,.5*Math.cos(ln),.5*Math.sin(ln)));hd=add(sh,V(0,.24,.03));
+  for(const s of[-1,1]){const n=S(s),A=J['s'+n]=add(sh,V(s*.18,0,0)),H=J['h'+n]=add(hip,V(s*.1,0,0));
+   if(k==='joelho'){const r=Math.sin(t*Math.PI*2)*s,a=Math.max(0,r)*1.65;J['k'+n]=add(H,V(0,-.4*Math.cos(a),.4*Math.sin(a)));J['a'+n]=add(J['k'+n],V(0,-.4,-.05*a));const w=add(A,V(s*.06,-.3+.25*Math.max(0,-r),.25));J['w'+n]=w;J['e'+n]=ik(A,w,.27,.25,V(s*.4,-.5,-1))}
+   else{J['a'+n]=k==='poli'?V(s*(.09+.32*q),.04+hy-.82,0):V(s*.15,.04,0);J['k'+n]=ik(H,J['a'+n],.4,.4,V(s*.25,0,1));let w;if(k==='poli'){const a=.2+2.75*q;w=add(A,V(s*.5*Math.sin(a),-.5*Math.cos(a),.02))}else w=add(A,V(s*.03,-.5+.45*q,.05+.42*q));J['w'+n]=w;J['e'+n]=ik(A,w,.27,.25,V(s,-.3,-.4))}}}
+ J.head=hd;J.t=q;return J}
+function fig(c,k,t,rot=k==='agacha'?.75:k==='joelho'?.55:EX[k].view?0:0){const g=c.getContext('2d'),W=c.width,H=c.height,J=demo(k,t),low=EX[k].view,sc=H/(low?1.55:2),oy=H*(low?.8:.93),ox=W*(low?.62:.5);g.clearRect(0,0,W,H);
+ const P=p=>[ox+(p[0]*Math.cos(rot)+p[2]*Math.sin(rot))*sc,oy-p[1]*sc],ln=(a,b,w,cl)=>{const p=P(a),q=P(b);g.strokeStyle=cl;g.lineWidth=w*sc;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};g.lineCap='round';g.lineJoin='round';
+ g.fillStyle='#e3eefb';g.fillRect(0,oy,W,H-oy);const far='#7fa6d8',nr='#12305f',ac='#ef4136';
+ const arm=['flexao','poli','prancha'].includes(k);for(const[s,b]of[['L',far],['R',nr]]){if(s==='R'){ln(J.sL,J.sR,.13,'#2f7fd6');ln(add(J.sL,sub(J.sR,J.sL),.5),add(J.hL,sub(J.hR,J.hL),.5),.24,'#2f7fd6');const h=P(J.head);g.fillStyle='#f0b48f';g.beginPath();g.arc(h[0],h[1],.13*sc,0,7);g.fill()}
+  ln(J['h'+s],J['k'+s],.13,b);ln(J['k'+s],J['a'+s],.11,b);const c2=arm?(s==='R'?ac:'#f6a09a'):b;ln(J['s'+s],J['e'+s],.1,c2);ln(J['e'+s],J['w'+s],.085,c2)}}
+// ================= leitura do corpo =================
+// índices do MediaPipe
+const ID={nose:0,sL:11,sR:12,eL:13,eR:14,wL:15,wR:16,hL:23,hR:24,kL:25,kR:26,aL:27,aR:28};
+const VM=.45;
+function read(lm,asp){const o={v:{}};for(const k in ID){const p=lm[ID[k]],v=p.visibility===undefined?1:p.visibility;o[k]=[p.x*asp,p.y];o.v[k]=v}
+ const m=(a,b)=>{const x=o.v[a],y=o.v[b],wa=x>VM?x:x*.05,wb=y>VM?y:y*.05,t=wa+wb||1;return Object.assign([(o[a][0]*wa+o[b][0]*wb)/t,(o[a][1]*wa+o[b][1]*wb)/t],{v:Math.max(x,y)})};
+ o.sh=m('sL','sR');o.hip=m('hL','hR');o.wr=m('wL','wR');o.el=m('eL','eR');o.kn=m('kL','kR');o.an=m('aL','aR');o.SW=Math.hypot(o.sL[0]-o.sR[0],o.sL[1]-o.sR[1]);
+ const dx=Math.abs(o.hip[0]-o.sh[0]),dy=o.hip[1]-o.sh[1];o.T=Math.hypot(dx,dy);o.flat=o.sh.v>VM&&Math.abs(dy)<.9*Math.max(o.SW,dx);o.side=dx>o.SW*1.1;o.up=dy>0&&dy>dx*1.3&&!o.flat;return o}
+const ang=(a,b,c)=>{const u=[a[0]-b[0],a[1]-b[1]],w=[c[0]-b[0],c[1]-b[1]];return Math.acos(clamp((u[0]*w[0]+u[1]*w[1])/(Math.hypot(...u)*Math.hypot(...w)||1),-1,1))*180/Math.PI};
+const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// cada exercício: miss() diz o que falta para começar; start() guarda a referência; tick() devolve {n: repetições, s: 0..1, tip}
+const DOWN=[.78,.67,.6],SQ=[.66,.5,.36],KN=[.38,.5,.64];
+function maker(k,sen){const st={ref:0,ph:0,n:0,min:1,last:0,leg:0,sw:0,ft:0};const R={st};
+ const armH=o=>o.wr[1]-o.sh[1];
+ // conta uma volta completa: estendido → embaixo → estendido
+ const cyc=(s,dn,upv)=>{let tip='';if(st.ph===0){if(s<st.min)st.min=s;if(s<dn){st.ph=1;R.low=1}else if(s>upv){if(st.min<upv-.07&&st.min>dn)tip='Desça mais um pouco';st.min=1}}else if(s>upv){st.ph=0;st.min=1;st.n++}return{n:st.n,s:clamp((1-s)/(1-dn),0,1),tip}};
+ if(k==='flexao'){R.miss=o=>o.sh.v<VM?'Preciso ver seus ombros':!o.flat?'Fique na posição de flexão':o.wr.v<VM?'Preciso ver suas mãos':armH(o)<.8*Math.max(D(o.sh,o.el)+D(o.el,o.wr),o.side?0:o.SW*.9)?'Estique os braços':'';
+  R.start=o=>{st.ref=armH(o)};R.tick=o=>{if(!o.flat||o.wr.v<VM*.7)return{n:st.n,s:0,tip:!o.flat?'Volte para a posição de flexão':'Preciso ver suas mãos',lost:1};const h=armH(o);st.ref=Math.max(st.ref*.9997,Math.min(h,st.ref*1.03));const r=cyc(h/st.ref,DOWN[sen],.88);if(!r.tip&&Math.abs(o.hip[0]-o.sh[0])>o.SW*3.2&&o.kn.v>.6&&o.hip.v>.6&&ang(o.sh,o.hip,o.kn)<130)r.tip='Deixe o corpo reto';return r}}
+ if(k==='agacha'||k==='joelho'){const legs=o=>['L','R'].map(s=>({v:Math.min(o.v['h'+s],o.v['k'+s]),d:o['k'+s][1]-o['h'+s][1]}));
+  R.miss=o=>o.hip.v<VM||o.kn.v<VM?'Afaste-se: preciso ver suas pernas':o.an.v<VM*.8?'Afaste-se: preciso ver seus pés':!o.up?'Fique em pé':(o.kn[1]-o.hip[1])<.55*o.T?'Fique em pé, pernas esticadas':'';
+  R.start=o=>{st.ref=o.kn[1]-o.hip[1]};
+  R.tick=k==='agacha'?o=>{if(o.hip.v<VM*.7||o.kn.v<VM*.7)return{n:st.n,s:0,tip:'Preciso ver suas pernas',lost:1};const L=legs(o).filter(l=>l.v>VM*.7),d=Math.max(...L.map(l=>l.d)),s=d/st.ref;if(s>.9)st.ref=lerp(st.ref,d,.03);return cyc(s,SQ[sen],.86)}
+   :o=>{if(o.kn.v<VM*.7)return{n:st.n,s:0,tip:'Preciso ver seus joelhos',lost:1};const L=legs(o).map(l=>1-l.d/st.ref),i=L[0]>L[1]?0:1,hi=L[i],lo=L[1-i];if(Math.abs(hi)<.1)st.ref=lerp(st.ref,Math.max(o.kL[1]-o.hL[1],o.kR[1]-o.hR[1]),.03);const th=KN[sen];if(hi>th&&lo<th*.6&&st.leg!==i+1){st.leg=i+1;st.n++;st.pk=0}st.pk=Math.max(st.pk||0,hi);return{n:st.n,s:clamp(hi/th,0,1),tip:''}}}
+ if(k==='poli'){const ft=o=>Math.abs(o.aL[0]-o.aR[0]);R.miss=o=>o.an.v<VM*.8?'Afaste-se: preciso ver seus pés':o.wr.v<VM*.7?'Preciso ver suas mãos':!o.up?'Fique em pé, de frente':o.SW<o.T*.35?'Fique de frente':o.wL[1]<o.sh[1]||o.wR[1]<o.sh[1]?'Abaixe os braços':ft(o)>o.SW*1.5?'Junte os pés':'';
+  R.start=o=>{st.sw=o.SW;st.ft=ft(o)};R.tick=o=>{if(o.an.v<VM*.6)return{n:st.n,s:0,tip:'Preciso ver seus pés',lost:1};const need=[.55,.8,1.05][sen]*st.sw,f=(ft(o)-st.ft)/need,hi=Math.max(o.wL[1],o.wR[1]),a=(o.hip[1]-hi)/(o.hip[1]-(sen===0?o.sh[1]-.05*o.T:o.nose[1]));let tip='';
+    if(st.ph===0){if(f>=1&&a>=1)st.ph=1;else{if(a>=1)st.af=1;if(f>=1)st.lf=1;if(f<.35&&a<.45){if(st.af&&!st.lf)tip='Abra mais as pernas';else if(st.lf&&!st.af)tip='Suba mais os braços';st.af=st.lf=0}}}else if(f<.5&&a<.45){st.ph=0;st.n++;st.af=st.lf=0}
+    return{n:st.n,s:clamp(Math.min(f,a),0,1),tip}}}
+ if(k==='prancha'){R.miss=o=>o.sh.v<VM?'Preciso ver seus ombros':!o.flat?'Fique na posição de prancha':'';R.start=()=>{st.t=0};
+  R.tick=(o,dt)=>{let tip='';const see=o.side&&o.hip.v>.55&&(o.an.v>.5||o.kn.v>.5),b=o.an.v>.5?o.an:o.kn,a=see?ang(o.sh,o.hip,b):180;let ok=o.flat;if(!ok)tip='Volte para a prancha';else if(a<[145,152,160][sen]){ok=false;const my=lerp(o.sh[1],b[1],(o.hip[0]-o.sh[0])/((b[0]-o.sh[0])||1e-3));tip=o.hip[1]>my?'Levante o quadril':'Abaixe o quadril'}
+    if(ok){st.t+=dt;st.bad=0}else st.bad=(st.bad||0)+dt;return{n:Math.floor(st.t),s:ok?1:0,tip:st.bad>.6?tip:''}}}
+ return R}
+// ================= MediaPipe: baixa uma vez, guarda no aparelho =================
+const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER,MOD=m=>`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${m}/float16/1/pose_landmarker_${m}.task`;
+const idb=(mode,fn)=>new Promise((ok,no)=>{let r;try{r=indexedDB.open('desce-treino',1)}catch(e){return no(e)}r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
+const WEB=/^http/.test(location.protocol);
+async function pull(url,prog){const r=await fetch(url);if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))throw Error('HTTP '+r.status+' em '+url);if(!r.body||!r.body.getReader)return r.arrayBuffer();const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog(value.length)}const out=new Uint8Array(n);let p=0;for(const c of ch){out.set(c,p);p+=c.length}return out.buffer}
+// procura no aparelho, depois na pasta mediapipe/ ao lado da página e, por último, na internet
+async function file(f,prog){const k=VER+'/'+f.n;let b=null;try{b=await idb('readonly',s=>s.get(k))}catch(e){}if(b&&b.byteLength)return b;let got=0;const pr=n=>{got+=n;prog(n)};
+ if(WEB)try{b=await pull(f.local,pr)}catch(e){prog(-got);got=0;b=null}
+ if(!b)b=await pull(f.cdn,pr);try{await idb('readwrite',s=>s.put(b,k))}catch(e){}return b}
+const SIMD=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}})();
+let PL=null,dele='',locked=false,lastTs=0;
+async function ready(){if(PL)return;show('load',1);$('ldT').textContent='Preparando a câmera inteligente';const w='vision_wasm_'+(SIMD?'':'nosimd_')+'internal',F_=(n,cdn)=>({n,cdn,local:new URL('mediapipe/'+n,location.href).href}),U=[F_('vision_bundle.mjs',CDN+'/vision_bundle.mjs'),F_(w+'.js',`${CDN}/wasm/${w}.js`),F_(w+'.wasm',`${CDN}/wasm/${w}.wasm`),F_(`pose_landmarker_${sv.mod}.task`,MOD(sv.mod))];let got=0;const tot=sv.mod==='lite'?15.6e6:19e6;
+ $('ldP').textContent='Abrindo os arquivos guardados…';const pr=n=>{got+=n;$('ldB').firstChild.style.width=Math.min(97,got/tot*100)+'%';$('ldP').textContent=`Primeira vez: baixando ${(got/1e6).toFixed(1)} MB (são cerca de ${Math.round(tot/1e6)} MB). Depois funciona sem internet.`};
+ try{const F=[];for(const u of U)F.push(await file(u,pr));$('ldP').textContent='Ligando o modelo… isso pode levar alguns segundos';$('ldB').firstChild.style.width='100%';
+  const bu=(b,t)=>URL.createObjectURL(new Blob([b],{type:t})),fsx={wasmLoaderPath:bu(F[1],'text/javascript'),wasmBinaryPath:bu(F[2],'application/wasm')};let mp,err;
+  try{mp=await import(bu(F[0],'text/javascript'));await make(mp,fsx,F[3])}catch(e){err=e;console.warn('caminho local falhou',e);
+   // sem blobs: usa os endereços dos arquivos, primeiro os da própria pasta
+   let ok=0;for(const q of WEB?['local','cdn']:['cdn'])try{mp=await import(U[0][q]);await make(mp,{wasmLoaderPath:U[1][q],wasmBinaryPath:U[2][q]},F[3]);ok=1;break}catch(e2){console.warn(q,e2)}if(!ok)throw err}
+  lock();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show('load',0)}
+ catch(e){console.error(e);$('ldT').textContent='Não consegui preparar';$('ldP').textContent=(navigator.onLine===false||/fetch|network|load failed/i.test(e.message||'')?'Na primeira vez é preciso internet para carregar cerca de 16 MB. Conecte e tente de novo. ':'')+'Detalhe técnico: '+String(e.message||e).slice(0,220);throw e}}
+// o MediaPipe trava se o tempo de um quadro for menor que o do anterior: um relógio só, sempre crescente
+const stamp=()=>Math.max(lastTs+1,performance.now());let remake=null;
+async function make(mp,fsx,model){remake=()=>make(mp,fsx,model);let best=null,last;
+ const one=async d=>{let p=null;try{p=await mp.PoseLandmarker.createFromOptions(fsx,{baseOptions:{modelAssetBuffer:new Uint8Array(model.slice(0)),delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+   // teste seco: há aparelhos que aceitam a GPU e só falham, ou engasgam, ao usar
+   const c=document.createElement('canvas');c.width=640;c.height=480;const x=c.getContext('2d');let ms=0;for(let i=0;i<7;i++){x.fillStyle=i%2?'#776':'#898';x.fillRect(0,0,640,480);const a=performance.now();p.detectForVideo(c,lastTs=stamp());if(i>2)ms+=(performance.now()-a)/4}return{p,d,ms}}catch(e){last=e;console.warn(d,e);try{p&&p.close()}catch(z){}return null}};
+ for(const d of sv.dele&&sv.deleM===sv.mod?[sv.dele,sv.dele==='GPU'?'CPU':'GPU']:['GPU','CPU']){const q=await one(d);if(!q)continue;if(!best||q.ms<best.ms){if(best)best.p.close();best=q}else q.p.close();if(best.ms<28||(sv.dele===best.d&&sv.deleM===sv.mod))break}
+ if(!best)throw last;PL=best.p;dele=best.d==='GPU'?'placa gráfica':'processador';sv.dele=best.d;sv.deleM=sv.mod;save()}
+// depois de carregar, a página não fala com mais ninguém
+function lock(){if(locked)return;locked=true;const m=document.createElement('meta');m.httpEquiv='Content-Security-Policy';m.content="connect-src 'self' blob: data:";document.head.appendChild(m)}
+// ================= câmera, som e voz =================
+const vid=document.createElement('video');vid.playsInline=true;vid.muted=true;vid.setAttribute('playsinline','');let stream=null,AC=null,wake=null;
+async function cam(){if(stream)return;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NoApi'};const v={width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}};if(sv.cam)v.deviceId={exact:sv.cam};else v.facingMode='user';
+ try{stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false})}catch(e){if(!sv.cam||!/Overcon|NotFound/.test(e.name))throw e;sv.cam='';save();stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})}
+ vid.srcObject=stream;await vid.play();try{wake=await navigator.wakeLock.request('screen')}catch(e){}cams()}
+function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null;try{wake&&wake.release()}catch(e){}wake=null}
+async function cams(){try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);$('sCam').replaceChildren(new Option('Frontal / padrão',''),...d.map((c,i)=>new Option(c.label||'Câmera '+(i+1),c.deviceId)));$('sCam').value=sv.cam}catch(e){}}
+function beep(f=660,d=.12,v=.2){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+let sayT=0;function say(t,force){if(!+sv.voz||!window.speechSynthesis)return;const n=performance.now();if(!force&&n-sayT<3500)return;if(!force)sayT=n;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=1.15;const v=speechSynthesis.getVoices().find(v=>/pt.BR/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+// ================= sessão =================
+// O rastreador pode se agarrar a uma leitura errada ao mudar de posição. Um quadro vazio o obriga a procurar o corpo de novo.
+let blank=null,freshT=0;function fresh(){if(!PL)return;freshT=performance.now();if(!blank){blank=document.createElement('canvas');blank.width=64;blank.height=64;blank.getContext('2d').fillRect(0,0,64,64)}try{for(let i=0;i<2;i++)PL.detectForVideo(blank,lastTs=stamp())}catch(e){}smooth=null;body=null;lost=0}
+let S=null,body=null,smooth=null,lost=0,lastVT=-1,perf={ms:0,fps:0,t:0},cur='flexao',cirN=0;
+const CIR=[['Leve',20,20],['Médio',30,20],['Forte',40,15]],CO=['poli','agacha','joelho','flexao','prancha'];
+async function begin(plan){try{speechSynthesis&&speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}beep(440,.05,.05);for(const i of['goal','cir','end','menu'])show(i,0);show('stage',1);tip('Ligando a câmera…');$('num').textContent='';$('nm').textContent='';$('cd').textContent='';
+ S={plan,i:-1,res:[],st:'load',fpsS:0,fpsN:0};const me=S;try{await cam();if(S!==me)return;await ready();if(S!==me)return;next()}catch(e){if(S!==me)return;S=null;if(PL||(e&&/NotAllowed|Security|NotFound|NoApi|NotReadable|Abort/.test(e.name||''))){camOff();show('stage',0);show('load',1);$('ldB').firstChild.style.width='0';$('ldT').textContent='A câmera não abriu';$('ldP').textContent=e.name==='NotFoundError'?'Nenhuma câmera encontrada. Conecte uma webcam e tente de novo.':e.name==='NoApi'?'O navegador só libera a câmera em endereço https. No computador, abra o arquivo no Chrome ou no Edge.':e.name==='NotReadableError'?'Outro aplicativo está usando a câmera. Feche-o e tente de novo.':'Libere a câmera nas permissões do site e tente de novo.'}else{camOff();show('stage',0)}}}
+function next(){S.i++;if(S.i>=S.plan.length)return finish();const p=S.plan[S.i];S.p=p;S.R=maker(p.k,+sv.sen);fresh();S.st='pos';S.hold=0;S.n=0;S.t=0;S.pos=0;$('nm').textContent=EX[p.k].n+(S.plan.length>1?` (${S.i+1} de ${S.plan.length})`:'');num(0);$('gg').querySelector('u').style.top='calc(100% - 8px)';say(EX[p.k].n+'. '+(EX[p.k].view?'Vá para o chão.':'Fique em pé.'),1)}
+function num(n,h){const p=S.p,e=$('num');let a=n,b='';if(p.sec){if(S.st==='rest'){a=n}else b=' '+Math.max(0,Math.ceil(p.sec-S.t))+' s'}else if(p.goal)b=' / '+p.goal;e.replaceChildren(String(a));const s=document.createElement('small');s.textContent=b;e.append(s);if(h){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}}
+let tipS='';function tip(t){if(t!==tipS){tipS=t;$('tip').textContent=t;show('tip',!!t)}}
+function log(k,n){if(!n)return;const d=day();for(const x in sv.log)if(Object.keys(sv.log).length>60)delete sv.log[Object.keys(sv.log).sort()[0]];(sv.log[d]=sv.log[d]||{})[k]=(sv.log[d][k]||0)+n;save()}
+function done(){const p=S.p;S.res.push([p.k,S.n]);log(p.k,S.n);beep(784,.15);setTimeout(()=>beep(1047,.3),140);if(S.i+1<S.plan.length&&p.rest){S.st='rest';$('gg').firstChild.style.height='0';S.t=p.rest;S.said=0;const n=S.plan[S.i+1];say('Descanse. Depois, '+EX[n.k].n,1);$('nm').textContent='Descanso'}else next()}
+function finish(){const s=S;S=null;camOff();show('stage',0);show('end',1);const tot=s.res.reduce((a,r)=>a+r[1],0);$('eT').textContent=tot?'Treino feito!':'Treino encerrado';$('res').replaceChildren(...s.res.map(([k,n])=>{const d=document.createElement('div'),l=document.createElement('span'),b=document.createElement('b');l.textContent=EX[k].n;b.textContent=n+(EX[k].hold?' s':'');d.append(l,b);return d}));
+ const f=s.fpsN?s.fpsS/s.fpsN:0;$('eP').textContent=f?`Teste do aparelho: ${f.toFixed(0)} análises por segundo, ${perf.ms.toFixed(0)} ms cada (${dele}). `+(f>=20?'Dá para tentar usar este rastreamento nos jogos.':f>=12?'No limite para os jogos, bom para o treino.':'Pesado para os jogos neste aparelho.'):'';S0=s.plan;if(tot)say('Muito bem!',1);menu()}
+let S0=null;
+function tick(dt,o){const p=S.p;
+ if(S.st==='rest'){S.t-=dt;const l=Math.ceil(S.t);num(Math.max(0,l));tip('A seguir: '+EX[S.plan[S.i+1].k].n);if(l<=3&&l>0&&S.said!==l){S.said=l;beep(520)}if(S.t<=0)next();return}
+ if(!o){if(lost>.8)tip(S.st==='go'?'Volte para a frente da câmera':'Não estou vendo você');if(S.st==='pos')S.hold=0;return}
+ if(S.st==='pos'){const m=S.R.miss(o);S.pos+=dt;if(m){S.hold=Math.max(0,S.hold-dt*2);tip(m);if(S.pos>3)say(m);if(performance.now()-freshT>1800)fresh()}else{S.hold+=dt;tip('Isso, segure assim…');if(S.hold>.9){S.st='cd';S.t=3;S.said=0}}return}
+ if(S.st==='cd'){const l=Math.ceil(S.t);if(l!==S.said&&l>0){S.said=l;$('cd').textContent=l;beep(520);say(String(l),1)}S.t-=dt;tip('Prepare-se');if(S.t<=0){const m=S.R.miss(o);if(m&&!S.w){S.t=0.01;tip(m);S.wt=(S.wt||0)+dt;if(S.wt<4)return;S.wt=0;S.st='pos';S.hold=0;$('cd').textContent='';return}S.R.start(o);S.st='go';S.t=0;S.tipT=0;$('cd').textContent='';beep(1040,.3);say('Valendo!',1)}return}
+ if(S.st==='go'){const r=S.R.tick(o,dt);if(!r.lost)S.t+=dt;S.off=r.lost||(EX[p.k].hold&&r.tip)?(S.off||0)+dt:0;if(S.off>1.2&&performance.now()-freshT>2500)fresh();$('gg').firstChild.style.height=r.s*100+'%';
+  if(r.n!==S.n){S.n=r.n;num(r.n,!EX[p.k].hold);if(EX[p.k].hold){if(r.n%10===0)say(r.n+' segundos',1);else beep(400,.04,.05)}else{beep(700+Math.min(r.n,20)*15);say(String(r.n),1);S.tipT=0}}else if(p.sec||EX[p.k].hold)num(S.n);
+  if(r.tip){S.tipT=1.6;tip(r.tip);say(r.tip)}else if((S.tipT-=dt)<=0)tip('');
+  if((p.goal&&S.n>=p.goal)||(p.sec&&S.t>=p.sec))done()}}
+// ================= laço =================
+const cv=$('cv'),g=cv.getContext('2d');const BONE=[['sL','sR'],['hL','hR'],['sL','hL'],['sR','hR'],['sL','eL'],['eL','wL'],['sR','eR'],['eR','wR'],['hL','kL'],['kL','aL'],['hR','kR'],['kR','aR']];
+function frame(t){requestAnimationFrame(frame);if(!$('menu').classList.contains('hide')&&!document.hidden){for(const c of figs)fig(c,c.dataset.k,t/1000/(c.dataset.k==='joelho'?1:c.dataset.k==='poli'?1.4:2.4))}if(!$('goal').classList.contains('hide'))fig($('gC'),cur,t/2400);
+ if(!S)return;const W=innerWidth,H=innerHeight,dp=Math.min(devicePixelRatio||1,1.5);if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+ if(!stream||vid.readyState<2||!vid.videoWidth)return;
+ if(PL&&S.st!=='load'&&vid.currentTime!==lastVT){lastVT=vid.currentTime;const ts=stamp(),dt=lastTs?clamp((ts-lastTs)/1000,.001,.25):.03;lastTs=ts;const a=performance.now();let r=null;try{r=PL.detectForVideo(vid,ts)}catch(e){if(!S.err)console.error(e);S.err=(S.err||0)+1;if(S.err>3){S.err=0;S.again=(S.again||0)+1;const old=PL;PL=null;tip(S.again>3?'O modelo parou de responder. Encerre e tente de novo.':'Religando o modelo…');if(S.again<=3){try{old.close()}catch(x){}remake().catch(x=>console.error(x))}}return}
+  const ms=performance.now()-a;perf.ms=perf.ms?lerp(perf.ms,ms,.08):ms;perf.fps=lerp(perf.fps||1/dt,1/dt,.05);if(S.st==='go'){S.fpsS+=1/dt;S.fpsN++}
+  const lm=r&&r.landmarks&&r.landmarks[0];if(lm){lost=0;const raw=lm.map(p=>({x:p.x,y:p.y,visibility:p.visibility}));if(!smooth)smooth=raw;else for(let i=0;i<33;i++){const s=smooth[i],q=raw[i],m=Math.hypot(q.x-s.x,q.y-s.y),k=clamp(.45+m*14,.45,.95);s.x=lerp(s.x,q.x,k);s.y=lerp(s.y,q.y,k);s.visibility=q.visibility===undefined?1:lerp(s.visibility,q.visibility,.5)}body=read(smooth,vid.videoWidth/vid.videoHeight)}else{lost+=dt;if(lost>.3){body=null;smooth=null}}
+  tick(dt,body);if(S&&t-perf.t>700){perf.t=t;$('pf').textContent=`${perf.fps.toFixed(0)} análises/s, ${perf.ms.toFixed(0)} ms`}}
+ if(!S)return;
+ const vw=vid.videoWidth,vh=vid.videoHeight,k=Math.min(cv.width/vw,cv.height/vh),w=vw*k,h=vh*k,x0=(cv.width-w)/2,y0=(cv.height-h)/2;g.fillStyle='#0b1f40';g.fillRect(0,0,cv.width,cv.height);g.save();g.translate(x0+w,y0);g.scale(-1,1);g.drawImage(vid,0,0,w,h);
+ if(body){const P=n=>[body[n][0]*h,body[n][1]*h];g.lineCap='round';for(const ps of[[h*.026,'#12305fcc'],[h*.014,'#ffffff']])for(const[a,b]of BONE){const v=Math.min(body.v[a],body.v[b]);if(v<.3)continue;g.globalAlpha=v<VM?.35:1;g.lineWidth=ps[0];g.strokeStyle=ps[1];g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.stroke()}
+  for(const n in ID){if(body.v[n]<.3||n==='nose')continue;g.globalAlpha=body.v[n]<VM?.35:1;g.fillStyle='#ffc531';g.strokeStyle='#12305f';g.lineWidth=h*.005;g.beginPath();g.arc(...P(n),h*.014,0,7);g.fill();g.stroke()}g.globalAlpha=1}
+ g.restore()}
+// ================= menu =================
+let figs=[];
+function menu(){const L=sv.log[day()]||{};$('exs').replaceChildren(...ORD.map(k=>{const b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('b'),s=document.createElement('small');c.width=320;c.height=240;c.dataset.k=k;t.textContent=EX[k].n;s.textContent=L[k]?`Hoje: ${L[k]} ${EX[k].u}`:'Ainda não fez hoje';b.append(c,t,s);b.onclick=()=>goal(k);return b}));figs=[...$('exs').querySelectorAll('canvas')]}
+function pick(id,opts,sel,cb){$(id).replaceChildren(...opts.map(([l,v])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',v===sel);b.onclick=()=>{for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);cb(v)};return b}))}
+function goal(k){cur=k;const h=EX[k].hold;$('gT').textContent=EX[k].n;$('gP').textContent=EX[k].how;if(sv.goal[k]===undefined)sv.goal[k]=h?20:10;pick('gN',h?[['10 s',10],['20 s',20],['30 s',30],['60 s',60],['Livre',0]]:[['5',5],['10',10],['20',20],['30',30],['Livre',0]],sv.goal[k],v=>{sv.goal[k]=v;save()});show('goal',1)}
+function cirP(){const c=CIR[cirN];$('cP').textContent=`${c[1]} segundos de cada exercício e ${c[2]} de descanso, cerca de ${Math.round((c[1]*5+c[2]*4+50)/60)} minutos. Flexão e prancha pedem o aparelho no chão: use o descanso para reposicionar, ou deixe-o baixo e inclinado desde o início.`}
+$('bCir').onclick=()=>{pick('cN',CIR.map((c,i)=>[c[0],i]),cirN,v=>{cirN=v;cirP()});cirP();show('cir',1)};
+$('cGo').onclick=()=>{const c=CIR[cirN];begin(CO.map(k=>({k,sec:c[1],rest:c[2]})))};$('gGo').onclick=()=>begin([{k:cur,goal:sv.goal[cur]}]);$('eGo').onclick=()=>begin(S0);
+const home=()=>{for(const i of['goal','cir','cfg','end','load','stage'])show(i,0);S=null;camOff();show('menu',1);menu()};for(const i of['gBk','cBk','eBk','ldX'])$(i).onclick=home;
+$('stop').onclick=()=>{if(!S||S.st==='load'||!S.p)return home();if(S.st==='go'||S.st==='cd'){S.res.push([S.p.k,S.n]);log(S.p.k,S.n)}finish()};
+$('bCfg').onclick=()=>{$('sSen').value=sv.sen;$('sMod').value=sv.mod;$('sVoz').value=sv.voz;cams();show('cfg',1)};$('sCam').onchange=e=>{sv.cam=e.target.value;save()};$('sSen').onchange=e=>{sv.sen=+e.target.value;save()};$('sVoz').onchange=e=>{sv.voz=+e.target.value;save()};
+$('sMod').onchange=e=>{sv.mod=e.target.value;save()};$('cfOk').onclick=()=>{if(PL&&modUsed!==sv.mod){location.reload();return}show('cfg',0)};let modUsed=sv.mod;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stream)vid.play().catch(()=>{})});
+menu();requestAnimationFrame(frame);window.__treino={demo,maker,read,get S(){return S},sv,ID};
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
