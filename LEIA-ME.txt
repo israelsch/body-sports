@@ -40,6 +40,9 @@ GRAFICOS (Snowboard, Goleiro, Tenis e Tenis de Mesa)
 Na pagina do jogo, escolha Leve ou Caprichado. O Caprichado tem neve, montanhas, campo e quadra, torcida, sombras e uniforme mais realistas.
 Se o jogo ficar lento ou o aparelho esquentar, volte para o Leve.
 
+ANGULO DA CAMERA (Snowboard, Caiaque e Bicicleta)
+Escolha Perto, Alta ou Aerea na pagina do jogo, ou toque no botao da camera durante a partida (tecla C no notebook).
+
 LEITURA DO CORPO NOS JOGOS
 Em Ajustes > Opcoes avancadas > Leitura do corpo: Automatica usa o corpo inteiro (MediaPipe) e volta para a leve se o aparelho ficar lento.
 No ciclismo, os joelhos precisam aparecer na imagem; com os pes tambem visiveis, o pulo fica mais preciso.
