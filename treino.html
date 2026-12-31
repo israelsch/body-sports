@@ -126,11 +126,19 @@ function maker(k,sen){const st={ref:0,ph:0,n:0,min:1,last:0,leg:0,sw:0,ft:0};con
   R.start=o=>{st.ref=armH(o)};R.tick=o=>{if(!o.flat||o.wr.v<VM*.7)return{n:st.n,s:0,tip:!o.flat?'Volte para a posição de flexão':'Preciso ver suas mãos',lost:1};const h=armH(o);st.ref=Math.max(st.ref*.9997,Math.min(h,st.ref*1.03));const r=cyc(h/st.ref,DOWN[sen],.88);if(!r.tip&&Math.abs(o.hip[0]-o.sh[0])>o.SW*3.2&&o.kn.v>.6&&o.hip.v>.6&&ang(o.sh,o.hip,o.kn)<130)r.tip='Deixe o corpo reto';return r}}
  if(k==='agacha'||k==='joelho'){const legs=o=>['L','R'].map(s=>({v:Math.min(o.v['h'+s],o.v['k'+s]),d:o['k'+s][1]-o['h'+s][1]}));
   R.miss=o=>o.hip.v<VM||o.kn.v<VM?'Afaste-se: preciso ver suas pernas':o.an.v<VM*.8?'Afaste-se: preciso ver seus pés':!o.up?'Fique em pé':(o.kn[1]-o.hip[1])<.55*o.T?'Fique em pé, pernas esticadas':'';
-  R.start=o=>{st.ref=o.kn[1]-o.hip[1]};
-  R.tick=k==='agacha'?o=>{if(o.hip.v<VM*.7||o.kn.v<VM*.7)return{n:st.n,s:0,tip:'Preciso ver suas pernas',lost:1};const L=legs(o).filter(l=>l.v>VM*.7),d=Math.max(...L.map(l=>l.d)),s=d/st.ref;if(s>.9)st.ref=lerp(st.ref,d,.03);return cyc(s,SQ[sen],.86)}
-   :o=>{if(o.kn.v<VM*.7)return{n:st.n,s:0,tip:'Preciso ver seus joelhos',lost:1};const L=legs(o).map(l=>1-l.d/st.ref),i=L[0]>L[1]?0:1,hi=L[i],lo=L[1-i];if(Math.abs(hi)<.1)st.ref=lerp(st.ref,Math.max(o.kL[1]-o.hL[1],o.kR[1]-o.hR[1]),.03);const th=KN[sen];if(hi>th&&lo<th*.6&&st.leg!==i+1){st.leg=i+1;st.n++;st.pk=0}st.pk=Math.max(st.pk||0,hi);return{n:st.n,s:clamp(hi/th,0,1),tip:''}}}
+  R.start=o=>{st.ref=o.kn[1]-o.hip[1];st.T=o.T};
+  // quem se aproxima ou se afasta muda de tamanho na imagem: a referência acompanha enquanto está em pé
+  const segue=(d,o,dt)=>{const q=o.T/st.T;if(o.up&&d/st.ref/q>.86&&Math.abs(q-1)<.6){const f=1+(q-1)*Math.min(.2,(dt||.05)*.5);st.ref*=f;st.T*=f}};
+  R.tick=k==='agacha'?(o,dt)=>{if(o.hip.v<VM*.7||o.kn.v<VM*.7)return{n:st.n,s:0,tip:'Preciso ver suas pernas',lost:1};const L=legs(o).filter(l=>l.v>VM*.7),d=Math.max(...L.map(l=>l.d));segue(d,o,dt);const s=d/st.ref;if(s>.9)st.ref=lerp(st.ref,d,.03);return cyc(s,SQ[sen],.86)}
+   :(o,dt)=>{if(o.kn.v<VM*.7)return{n:st.n,s:0,tip:'Preciso ver seus joelhos',lost:1};
+     // a perna de apoio (a mais comprida na imagem) é a régua do momento, em qualquer distância
+     const d=legs(o).map(l=>l.d),M=st.mx||(st.mx=[]);st.tt=(st.tt||0)+(dt||.05);M.push([st.tt,Math.max(...d)]);while(st.tt-M[0][0]>1.6)M.shift();const q=M.map(v=>v[1]).sort((a,c)=>a-c),reg=q[Math.floor(q.length*.6)],L=d.map(v=>1-v/reg),i=L[0]>L[1]?0:1,hi=L[i],lo=L[1-i],th=KN[sen]*.85,g=st.tt-(st.tl||-9);
+     if(st.leg&&L[st.leg-1]<Math.max(.1,(st.pk||0)*.45))st.dn=1;
+     // em aparelho lento, a subida da outra perna pode cair entre duas leituras: a mesma perna vale de novo depois de descer
+     if(hi>th&&hi-lo>.15&&(st.leg!==i+1?g>.11:st.dn&&g>.3)){st.leg=i+1;st.dn=0;st.pk=hi;st.n++;st.tl=st.tt}else if(st.leg===i+1&&!st.dn)st.pk=Math.max(st.pk||0,hi);
+     return{n:st.n,s:clamp(hi/th,0,1),tip:''}}}
  if(k==='poli'){const ft=o=>Math.abs(o.aL[0]-o.aR[0]);R.miss=o=>o.an.v<VM*.8?'Afaste-se: preciso ver seus pés':o.wr.v<VM*.7?'Preciso ver suas mãos':!o.up?'Fique em pé, de frente':o.SW<o.T*.35?'Fique de frente':o.wL[1]<o.sh[1]||o.wR[1]<o.sh[1]?'Abaixe os braços':ft(o)>o.SW*1.5?'Junte os pés':'';
-  R.start=o=>{st.sw=o.SW;st.ft=ft(o)};R.tick=o=>{if(o.an.v<VM*.6)return{n:st.n,s:0,tip:'Preciso ver seus pés',lost:1};const need=[.55,.8,1.05][sen]*st.sw,f=(ft(o)-st.ft)/need,hi=Math.max(o.wL[1],o.wR[1]),a=(o.hip[1]-hi)/(o.hip[1]-(sen===0?o.sh[1]-.05*o.T:o.nose[1]));let tip='';
+  R.start=o=>{st.sw=o.SW;st.ft=ft(o);st.T=o.T};R.tick=(o,dt)=>{if(o.an.v<VM*.6)return{n:st.n,s:0,tip:'Preciso ver seus pés',lost:1};{const q=o.T/st.T;if(o.up&&Math.abs(q-1)<.6){const f=1+(q-1)*Math.min(.2,(dt||.05)*.5);st.sw*=f;st.ft*=f;st.T*=f}}const need=[.55,.8,1.05][sen]*st.sw,f=(ft(o)-st.ft)/need,hi=Math.max(o.wL[1],o.wR[1]),a=(o.hip[1]-hi)/(o.hip[1]-(sen===0?o.sh[1]-.05*o.T:o.nose[1]));let tip='';
     if(st.ph===0){if(f>=1&&a>=1)st.ph=1;else{if(a>=1)st.af=1;if(f>=1)st.lf=1;if(f<.35&&a<.45){if(st.af&&!st.lf)tip='Abra mais as pernas';else if(st.lf&&!st.af)tip='Suba mais os braços';st.af=st.lf=0}}}else if(f<.5&&a<.45){st.ph=0;st.n++;st.af=st.lf=0}
     return{n:st.n,s:clamp(Math.min(f,a),0,1),tip}}}
  if(k==='prancha'){R.miss=o=>o.sh.v<VM?'Preciso ver seus ombros':!o.flat?'Fique na posição de prancha':'';R.start=()=>{st.t=0};
@@ -141,11 +149,15 @@ function maker(k,sen){const st={ref:0,ph:0,n:0,min:1,last:0,leg:0,sw:0,ft:0};con
 const VER='0.10.14',CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+VER,MOD=m=>`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${m}/float16/1/pose_landmarker_${m}.task`;
 const idb=(mode,fn)=>new Promise((ok,no)=>{let r;try{r=indexedDB.open('desce-treino',1)}catch(e){return no(e)}r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result,t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>{d.close();ok(q.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
 const WEB=/^http/.test(location.protocol);
-async function pull(url,prog){const r=await fetch(url);if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))throw Error('HTTP '+r.status+' em '+url);if(!r.body||!r.body.getReader)return r.arrayBuffer();const rd=r.body.getReader(),ch=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog(value.length)}const out=new Uint8Array(n);let p=0;for(const c of ch){out.set(c,p);p+=c.length}return out.buffer}
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+// se a rede parar por 20 s, encerra esta tentativa em vez de travar
+async function pull(url,prog,modo){const ac=new AbortController();let to,n=0;const vivo=()=>{clearTimeout(to);to=setTimeout(()=>ac.abort(),20000)};try{vivo();const r=await fetch(url,{signal:ac.signal,cache:modo||'default'});if(!r.ok||/text\/html/.test(r.headers.get('content-type')||''))throw Error('HTTP '+r.status);if(!r.body||!r.body.getReader)return await r.arrayBuffer();const rd=r.body.getReader(),ch=[];for(;;){vivo();const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;prog(value.length)}const out=new Uint8Array(n);let p=0;for(const c of ch){out.set(c,p);p+=c.length}return out.buffer}
+ catch(e){prog(-n);throw ac.signal.aborted?Error('a internet parou no meio'):e}finally{clearTimeout(to)}}
 // procura no aparelho, depois na pasta mediapipe/ ao lado da página e, por último, na internet
-async function file(f,prog){const k=VER+'/'+f.n;let b=null;try{b=await idb('readonly',s=>s.get(k))}catch(e){}if(b&&b.byteLength)return b;let got=0;const pr=n=>{got+=n;prog(n)};
- if(WEB)try{b=await pull(f.local,pr)}catch(e){prog(-got);got=0;b=null}
- if(!b)b=await pull(f.cdn,pr);try{await idb('readwrite',s=>s.put(b,k))}catch(e){}return b}
+// até 4 tentativas; cada arquivo pronto fica guardado, então tentar de novo aproveita o que já veio
+async function file(f,prog){const k=VER+'/'+f.n;let b=null,er=null;try{b=await idb('readonly',s=>s.get(k))}catch(e){}if(b&&b.byteLength)return b;b=null;
+ if(WEB)for(let q=0;q<4&&!b;q++){if(q){$('ldP').textContent=`A internet falhou. Tentando de novo (${q} de 3)…`;await espera([0,1200,3000,6000][q])}try{b=await pull(f.local,prog,q?'reload':'')}catch(e){er=er||e;if(/HTTP 40[34]/.test(e.message))break}}
+ if(!b)try{b=await pull(f.cdn,prog)}catch(e){throw Error((er||e).message+' em '+f.n)}try{await idb('readwrite',s=>s.put(b,k))}catch(e){}return b}
 const SIMD=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}})();
 let PL=null,dele='',locked=false,lastTs=0;
 async function ready(){if(PL)return;show('load',1);$('ldT').textContent='Preparando a câmera inteligente';const w='vision_wasm_'+(SIMD?'':'nosimd_')+'internal',F_=(n,cdn)=>({n,cdn,local:new URL('mediapipe/'+n,location.href).href}),U=[F_('vision_bundle.mjs',CDN+'/vision_bundle.mjs'),F_(w+'.js',`${CDN}/wasm/${w}.js`),F_(w+'.wasm',`${CDN}/wasm/${w}.wasm`),F_(`pose_landmarker_${sv.mod}.task`,MOD(sv.mod))];let got=0;const tot=sv.mod==='lite'?15.6e6:19e6;
@@ -156,7 +168,7 @@ async function ready(){if(PL)return;show('load',1);$('ldT').textContent='Prepara
    // sem blobs: usa os endereços dos arquivos, primeiro os da própria pasta
    let ok=0;for(const q of WEB?['local','cdn']:['cdn'])try{mp=await import(U[0][q]);await make(mp,{wasmLoaderPath:U[1][q],wasmBinaryPath:U[2][q]},F[3]);ok=1;break}catch(e2){console.warn(q,e2)}if(!ok)throw err}
   lock();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}show('load',0)}
- catch(e){console.error(e);$('ldT').textContent='Não consegui preparar';$('ldP').textContent=(navigator.onLine===false||/fetch|network|load failed/i.test(e.message||'')?'Na primeira vez é preciso internet para carregar cerca de 16 MB. Conecte e tente de novo. ':'')+'Detalhe técnico: '+String(e.message||e).slice(0,220);throw e}}
+ catch(e){console.error(e);$('ldT').textContent='Não consegui preparar';$('ldP').textContent=(navigator.onLine===false||/fetch|network|load failed|internet/i.test(e.message||'')?'Na primeira vez é preciso internet para carregar cerca de 16 MB. Confira a conexão e tente de novo: o que já baixou é aproveitado. ':/HTTP 40[134]/.test(e.message||'')?'O servidor deste endereço recusou um arquivo. Não é problema da sua internet. ':'')+'Detalhe técnico: '+String(e.message||e).slice(0,220);throw e}}
 // o MediaPipe trava se o tempo de um quadro for menor que o do anterior: um relógio só, sempre crescente
 const stamp=()=>Math.max(lastTs+1,performance.now());let remake=null;
 async function make(mp,fsx,model){remake=()=>make(mp,fsx,model);let best=null,last;
