@@ -42,7 +42,7 @@ Se o jogo ficar lento ou o aparelho esquentar, volte para o Leve.
 
 LIBRAS (alfabeto)
 Mostra a mao de cada letra e a camera confere a posicao dos dedos. Fique a meio metro, com a mao inteira na imagem.
-A camera confere 21 letras paradas. H, J, K, X, Z e C com cedilha tem movimento: por enquanto so mostram como fazer.
+A camera confere as 27 letras. Em H, J, K, X, Z e C com cedilha, faca primeiro a forma e depois o movimento.
 Na primeira vez baixa o leitor de maos (ate 18 MB). Depois funciona sem internet.
 
 ANGULO DA CAMERA (Snowboard, Caiaque e Bicicleta)
